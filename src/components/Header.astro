@@ -161,6 +161,10 @@ const links = [
     } catch {
       // private mode — the toggle still works for this visit
     }
+
+    // components with text they generate themselves (the demo buttons)
+    // cannot be swapped by innerHTML, so they listen for this instead
+    document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
 
   let initial = 'en';
