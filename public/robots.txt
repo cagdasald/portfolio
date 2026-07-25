@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cagdasaldogan.com/sitemap-index.xml

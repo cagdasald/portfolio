@@ -1,0 +1,177 @@
+---
+import { SITE } from '../consts';
+
+const links = [
+  { href: '#work', label: 'Work', key: 'navwork' },
+  { href: '#demo', label: 'Demo', key: 'navdemo' },
+  { href: '#path', label: 'Path', key: 'navpath' },
+  { href: '#contact', label: 'Contact', key: 'navcontact' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__name">{SITE.name}</span>
+      <span class="eyebrow" data-i18n="navrole">{SITE.role}</span>
+    </a>
+
+    <nav class="nav" aria-label="Sections">
+      <div class="nav__links">
+        {
+          links.map((l) => (
+            <a href={l.href} data-i18n={l.key}>
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="is-on">EN</button>
+        <button type="button" data-lang="tr">TR</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(18px) saturate(1.4);
+    background: rgba(10, 10, 11, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header__inner {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand:hover {
+    color: var(--fg);
+  }
+
+  .brand__name {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav__links a {
+    font-size: 13.5px;
+    color: var(--fg-4);
+  }
+
+  .nav__links a:hover {
+    color: var(--fg);
+  }
+
+  .lang {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line-3);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang button {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg-5);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .lang button.is-on {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (max-width: 760px) {
+    .nav__links {
+      display: none;
+    }
+    .brand .eyebrow {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { TR } from '../i18n/tr';
+
+  const STORAGE_KEY = 'lang';
+  const nodes = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-i18n]'),
+  );
+  const buttons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-lang]'),
+  );
+
+  // Keep the original English so switching back never needs a reload.
+  const english = new Map(nodes.map((n) => [n, n.innerHTML]));
+
+  function apply(lang: string) {
+    const turkish = lang === 'tr';
+
+    nodes.forEach((node) => {
+      const key = node.dataset.i18n ?? '';
+      const fallback = english.get(node) ?? node.innerHTML;
+      const next = turkish ? (TR[key] ?? fallback) : fallback;
+      if (node.innerHTML !== next) node.innerHTML = next;
+    });
+
+    document.documentElement.lang = turkish ? 'tr' : 'en';
+    buttons.forEach((b) => b.classList.toggle('is-on', b.dataset.lang === lang));
+
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // private mode — the toggle still works for this visit
+    }
+  }
+
+  let initial = 'en';
+  try {
+    initial = localStorage.getItem(STORAGE_KEY) ?? 'en';
+  } catch {
+    /* ignore */
+  }
+  if (initial === 'tr') apply('tr');
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => apply(b.dataset.lang ?? 'en')),
+  );
+</script>
