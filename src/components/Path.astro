@@ -1,0 +1,92 @@
+---
+import { PATH } from '../data/path';
+---
+
+<section id="path" class="wrap section">
+  <div class="section-head" data-reveal>
+    <h2 class="h2" data-i18n="pathTitle">Path</h2>
+    <span class="eyebrow">2021 — 2026</span>
+  </div>
+
+  <ol class="path">
+    {
+      PATH.map((entry) => (
+        <li class="path__row" data-reveal>
+          <div
+            class:list={['path__period', { 'path__period--now': entry.current }]}
+          >
+            {entry.period}
+          </div>
+          <div>
+            <div class="path__role">{entry.role}</div>
+            <div class="path__org">{entry.org}</div>
+          </div>
+          <p class="path__note" data-i18n={entry.key}>
+            {entry.note}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .path {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .path__row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s ease;
+  }
+
+  .path__row:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .path__row:last-child {
+    border-bottom: none;
+  }
+
+  .path__period {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--fg-6);
+    padding-top: 3px;
+  }
+
+  .path__period--now {
+    color: var(--accent);
+  }
+
+  .path__role {
+    font-size: 17px;
+    letter-spacing: -0.015em;
+  }
+
+  .path__org {
+    font-size: 13.5px;
+    color: var(--fg-5);
+    margin-top: 5px;
+  }
+
+  .path__note {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--fg-4);
+  }
+
+  @media (max-width: 980px) {
+    .path__row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 26px 0;
+    }
+  }
+</style>

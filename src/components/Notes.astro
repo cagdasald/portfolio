@@ -1,0 +1,112 @@
+---
+// Placeholder titles until the blog has real posts.
+// Stage 4 replaces this array with the writing collection.
+const planned = [
+  { title: 'Rebuilding onboarding for 150+ courier integrations', state: 'Drafting', titleKey: 'n1', stateKey: 'soon', active: true },
+  { title: 'Keeping a courier map at 60fps on a mid-range Android', state: 'Soon', titleKey: 'n2', stateKey: 'soon2' },
+  { title: 'One design system, two frameworks, no forks', state: 'Soon', titleKey: 'n3', stateKey: 'soon3' },
+];
+---
+
+<section class="wrap section notes">
+  <div class="notes__grid">
+    <div data-reveal>
+      <h2 class="h2 notes__title" data-i18n="notesTitle">Notes</h2>
+      <p class="notes__sub" data-i18n="notesSub">
+        Short write-ups on rendering, routing and shipping. First one is in
+        progress.
+      </p>
+    </div>
+
+    <ul class="notes__list" data-reveal>
+      {
+        planned.map((note) => (
+          <li class:list={['note', { 'note--active': note.active }]}>
+            <span class="note__title">
+              <span data-i18n={note.titleKey}>{note.title}</span>
+              {note.active && <span class="note__caret" aria-hidden="true" />}
+            </span>
+            <span class="note__state" data-i18n={note.stateKey}>
+              {note.state}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .notes__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: 64px;
+  }
+
+  .notes__title {
+    margin-bottom: 12px;
+    font-size: clamp(22px, 2.6vw, 32px);
+  }
+
+  .notes__sub {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--fg-5);
+  }
+
+  .notes__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .note {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+    color: var(--fg-8);
+  }
+
+  .note:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .note--active {
+    color: var(--fg-7);
+  }
+
+  .note__title {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .note__caret {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: var(--accent);
+    margin-left: 6px;
+    vertical-align: -2px;
+    animation: caret 1.1s step-end infinite;
+  }
+
+  .note__state {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 980px) {
+    .notes__grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+</style>
