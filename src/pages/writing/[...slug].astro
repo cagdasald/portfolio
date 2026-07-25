@@ -1,0 +1,174 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+
+/**
+ * One page per post. Astro calls this at build time to learn which URLs
+ * exist; with no posts it returns an empty list and no pages are made.
+ */
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  );
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+type Props = { post: CollectionEntry<'writing'> };
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const fmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <Header />
+
+  <main class="wrap article">
+    <a class="eyebrow back" href="/writing/">← Writing</a>
+
+    <h1 class="article__title">{post.data.title}</h1>
+
+    <div class="article__meta">
+      <time datetime={post.data.pubDate.toISOString()}>
+        {fmt.format(post.data.pubDate)}
+      </time>
+      {
+        post.data.updatedDate && (
+          <span>· updated {fmt.format(post.data.updatedDate)}</span>
+        )
+      }
+      {post.data.tags.length > 0 && <span>· {post.data.tags.join(', ')}</span>}
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </main>
+</Base>
+
+<style>
+  .article {
+    padding-top: 132px;
+    padding-bottom: 96px;
+    max-width: 720px;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 40px;
+  }
+
+  .article__title {
+    margin: 0;
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--fg-6);
+  }
+
+  /* Body copy. `:global` is needed because this markup comes from MDX,
+     which Astro's scoped-style hashing never touches. */
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    font-size: 16.5px;
+    line-height: 1.72;
+    color: var(--fg-2);
+    margin: 24px 0;
+  }
+
+  .prose :global(h2) {
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin: 56px 0 0;
+  }
+
+  .prose :global(h3) {
+    font-size: 19px;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    margin: 40px 0 0;
+  }
+
+  .prose :global(a) {
+    color: var(--accent);
+    border-bottom: 1px solid rgba(255, 106, 61, 0.35);
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .prose :global(blockquote) {
+    margin: 32px 0;
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+    color: var(--fg-3);
+  }
+
+  .prose :global(code) {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    padding: 2px 5px;
+  }
+
+  .prose :global(pre) {
+    margin: 32px 0;
+    padding: 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .prose :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .prose :global(img) {
+    border-radius: 12px;
+    margin: 32px 0;
+  }
+
+  .prose :global(hr) {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 48px 0;
+  }
+
+  @media (max-width: 760px) {
+    .article {
+      padding-top: 104px;
+    }
+  }
+</style>
