@@ -37,11 +37,11 @@ export const WORK: WorkItem[] = [
     title: 'Voila',
     href: 'https://heyvoila.io/',
     hrefLabel: 'heyvoila.io',
-    lede: 'Multi-courier shipping for merchants: 150+ carrier integrations reachable from one dashboard, with onboarding complex enough to lose people before their first label was printed.',
+    lede: 'Multi-carrier shipping for merchants: 150+ integrations behind one dashboard, and an onboarding flow complex enough to lose people before they printed a single label.',
     approach:
-      'Rebuilt courier onboarding as a resumable, stepped flow on top of a shared component library, then pulled both portals onto one design system inside the monorepo so a fix in one product landed in the other.',
+      'Rebuilt onboarding as a stepped flow you can leave and come back to, on top of a shared component library. Then pulled both portals onto one design system in the monorepo, so a fix in one product landed in the other for free.',
     result:
-      'A full UI modernization delivered end to end — onboarding, order flows and real-time tracking dashboards — with a visual language the team can extend without me.',
+      'The whole interface modernised end to end — onboarding, order flows, live tracking — and a visual language the team can keep extending without me in the room.',
     stack: ['React', 'Next', 'TypeScript', 'Monorepo', 'Design system'],
     shots: [{ src: null, alt: 'Voila dashboard screenshot' }],
     keys: { lede: 'c1p', approach: 'c1a', result: 'c1r' },
@@ -52,9 +52,9 @@ export const WORK: WorkItem[] = [
     href: 'https://heyneuro.io/',
     hrefLabel: 'heyneuro.io',
     reversed: true,
-    lede: 'Multi-channel eCommerce operations, where a single order can arrive from any marketplace and has to look the same everywhere it is handled.',
+    lede: 'Multi-channel eCommerce operations: an order can arrive from any marketplace, and it has to look the same on every screen that handles it.',
     approach:
-      'Rebuilt the portal in Vue/Nuxt against the same design system as Voila: shared table, filter and state primitives instead of per-screen components, tuned for long lists and frequent updates.',
+      'Rebuilt the portal in Vue and Nuxt against the same design system as Voila — shared table, filter and state primitives instead of a component per screen, tuned for long lists that update constantly.',
     result:
       'Two products, two frameworks, one interface language — and a review cycle where designers, backend and QA argue about the feature rather than the markup.',
     stack: ['Vue', 'Nuxt', 'REST', 'CI/CD'],
@@ -66,9 +66,9 @@ export const WORK: WorkItem[] = [
     title: 'Bringo',
     tag: 'Last-mile delivery',
     tagKey: 'c3tag',
-    lede: 'A grocery delivery platform with three retail chains and a fleet of ~500 couriers. Nobody owned the frontend or the mobile layer, so I did — portal, courier app, live routing.',
+    lede: 'A grocery delivery platform running three retail chains and a fleet of ~500 couriers. Nobody owned the frontend or the mobile layer, so I did — portal, courier app, live routing.',
     approach:
-      'Built a cross-platform React Native courier app with GPS tracking, push notifications and route optimisation, plus an operations portal with live Google Maps routing and Firebase realtime sync. Led one developer and a junior PM through it.',
+      'Built the courier app in React Native: GPS tracking, push notifications, route optimisation. Next to it, an operations portal with live Google Maps routing and Firebase realtime sync. Led one developer and a junior PM through the work.',
     result:
       '~500 couriers working from software I owned end to end, and dispatchers watching every order move on one screen instead of calling to ask.',
     stack: ['React Native', 'Firebase', 'Maps API', 'Supabase'],

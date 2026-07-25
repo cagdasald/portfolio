@@ -10,7 +10,7 @@ export const SITE = {
 
   title: 'Cagdas Aldogan — Software Engineer',
   description:
-    'Software engineer in Istanbul. Five years of production frontend across logistics and eCommerce: a 500-courier fleet moving in real time, a shipping portal with 150+ carrier integrations, one design system holding two SaaS products together.',
+    'Software engineer in Istanbul. Five years of production frontend, most of it in logistics: five hundred couriers on a live map, a shipping portal wired into 150+ carriers, one design system holding two SaaS products together.',
 
   email: 'cagdas.aldogan00@gmail.com',
   phone: '+90 534 678 5845',
