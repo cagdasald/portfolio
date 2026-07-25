@@ -1,11 +1,27 @@
 ---
-// Placeholder titles until the blog has real posts.
-// Stage 4 replaces this array with the writing collection.
+import { getCollection } from 'astro:content';
+
+const posts = (
+  await getCollection('writing', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  )
+)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+// Until the first post ships, the section shows what is coming instead of
+// an empty box. Delete this array once `posts` is reliably non-empty.
 const planned = [
-  { title: 'Rebuilding onboarding for 150+ courier integrations', state: 'Drafting', titleKey: 'n1', stateKey: 'soon', active: true },
+  { title: 'Rebuilding onboarding for 150+ carrier integrations', state: 'Drafting', titleKey: 'n1', stateKey: 'soon', active: true },
   { title: 'Keeping a courier map at 60fps on a mid-range Android', state: 'Soon', titleKey: 'n2', stateKey: 'soon2' },
   { title: 'One design system, two frameworks, no forks', state: 'Soon', titleKey: 'n3', stateKey: 'soon3' },
 ];
+
+const fmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 ---
 
 <section class="wrap section notes">
@@ -16,21 +32,39 @@ const planned = [
         Short write-ups on rendering, routing and shipping. First one is in
         progress.
       </p>
+      {
+        posts.length > 0 && (
+          <a class="eyebrow notes__all" href="/writing/">
+            All notes ↗
+          </a>
+        )
+      }
     </div>
 
     <ul class="notes__list" data-reveal>
       {
-        planned.map((note) => (
-          <li class:list={['note', { 'note--active': note.active }]}>
-            <span class="note__title">
-              <span data-i18n={note.titleKey}>{note.title}</span>
-              {note.active && <span class="note__caret" aria-hidden="true" />}
-            </span>
-            <span class="note__state" data-i18n={note.stateKey}>
-              {note.state}
-            </span>
-          </li>
-        ))
+        posts.length > 0
+          ? posts.map((post) => (
+              <li class="note note--live">
+                <a class="note__title" href={`/writing/${post.id}/`}>
+                  {post.data.title}
+                </a>
+                <time class="note__state" datetime={post.data.pubDate.toISOString()}>
+                  {fmt.format(post.data.pubDate)}
+                </time>
+              </li>
+            ))
+          : planned.map((note) => (
+              <li class:list={['note', { 'note--active': note.active }]}>
+                <span class="note__title">
+                  <span data-i18n={note.titleKey}>{note.title}</span>
+                  {note.active && <span class="note__caret" aria-hidden="true" />}
+                </span>
+                <span class="note__state" data-i18n={note.stateKey}>
+                  {note.state}
+                </span>
+              </li>
+            ))
       }
     </ul>
   </div>
@@ -52,6 +86,11 @@ const planned = [
     font-size: 14.5px;
     line-height: 1.6;
     color: var(--fg-5);
+  }
+
+  .notes__all {
+    display: inline-block;
+    margin-top: 20px;
   }
 
   .notes__list {
@@ -80,6 +119,11 @@ const planned = [
     color: var(--fg-7);
   }
 
+  /* published posts are readable, not greyed out like the planned ones */
+  .note--live {
+    color: var(--fg);
+  }
+
   .note__title {
     font-size: 16px;
     letter-spacing: -0.01em;
@@ -101,6 +145,7 @@ const planned = [
     letter-spacing: 0.1em;
     text-transform: uppercase;
     white-space: nowrap;
+    color: var(--fg-6);
   }
 
   @media (max-width: 980px) {

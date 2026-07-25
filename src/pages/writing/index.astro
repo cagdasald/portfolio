@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import { SITE } from '../../consts';
+
+// Drafts are visible while developing and dropped from the real build.
+const posts = (
+  await getCollection('writing', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  )
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const fmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+---
+
+<Base
+  title={`Writing — ${SITE.name}`}
+  description="Notes on rendering, routing, performance and shipping."
+>
+  <Header />
+
+  <main class="wrap section">
+    <div class="section-head">
+      <h1 class="h2">Writing</h1>
+      <a class="eyebrow" href="/rss.xml">RSS ↗</a>
+    </div>
+
+    {
+      posts.length === 0 ? (
+        <p class="empty">
+          Nothing published yet. The first posts will be notes from building
+          real-time systems — what broke, and why.
+        </p>
+      ) : (
+        <ul class="posts">
+          {posts.map((post) => (
+            <li class="post">
+              <a class="post__link" href={`/writing/${post.id}/`}>
+                <span class="post__title">
+                  {post.data.title}
+                  {post.data.draft && <span class="post__draft">draft</span>}
+                </span>
+                <span class="post__meta">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {fmt.format(post.data.pubDate)}
+                  </time>
+                </span>
+              </a>
+              <p class="post__desc">{post.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-top: 132px;
+    min-height: 70vh;
+  }
+
+  .empty {
+    margin-top: 40px;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--fg-5);
+    max-width: 52ch;
+  }
+
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post {
+    padding: 26px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .post__link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .post__title {
+    font-size: 18px;
+    letter-spacing: -0.015em;
+  }
+
+  .post__draft {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-left: 10px;
+    vertical-align: 2px;
+  }
+
+  .post__meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--fg-6);
+    white-space: nowrap;
+  }
+
+  .post__desc {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--fg-5);
+    max-width: 62ch;
+  }
+
+  @media (max-width: 760px) {
+    main {
+      padding-top: 104px;
+    }
+    .post__link {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+</style>

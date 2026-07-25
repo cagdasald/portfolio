@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+
+<Base title="Not found — Cagdas Aldogan" description="This page does not exist.">
+  <Header />
+
+  <main class="wrap notfound">
+    <p class="eyebrow">404</p>
+    <h1 class="h2">
+      This page <span class="serif">took a wrong turn.</span>
+    </h1>
+    <p class="notfound__body">
+      Nothing at this address. The route optimiser could not help either.
+    </p>
+    <a class="btn btn--outline" href="/">Back to the start</a>
+  </main>
+</Base>
+
+<style>
+  .notfound {
+    padding-top: 180px;
+    padding-bottom: 180px;
+    min-height: 60vh;
+  }
+
+  .notfound .h2 {
+    margin-top: 20px;
+  }
+
+  .notfound__body {
+    margin: 20px 0 36px;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--fg-5);
+    max-width: 46ch;
+  }
+
+  .notfound .btn {
+    display: inline-block;
+    text-decoration: none;
+  }
+</style>
