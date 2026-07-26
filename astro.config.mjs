@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import siteBuild from './src/integrations/site-build';
 
 export default defineConfig({
   // Absolute URLs are required by the RSS feed and the sitemap.
@@ -9,8 +10,9 @@ export default defineConfig({
   site: 'https://cagdasaldogan.com',
 
   integrations: [
-    mdx(),      // write posts as .mdx
-    sitemap(),  // emits sitemap-index.xml at build time
+    mdx(),        // write posts as .mdx
+    sitemap(),    // emits sitemap-index.xml at build time
+    siteBuild(),  // measures the page, emits the service worker
   ],
 
   build: {

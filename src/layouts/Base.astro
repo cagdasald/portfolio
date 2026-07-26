@@ -78,5 +78,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         els.forEach((el) => io.observe(el));
       }
     </script>
+
+    {
+      import.meta.env.PROD && (
+        <script is:inline>
+          {`
+          // The service worker is written by src/integrations/site-build.ts at
+          // build time, so it only exists in a real build — never in dev.
+          if ('serviceWorker' in navigator) {
+            addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js').catch(() => {
+                // no offline support this visit; the site works regardless
+              });
+            });
+          }
+        `}
+        </script>
+      )
+    }
   </body>
 </html>
