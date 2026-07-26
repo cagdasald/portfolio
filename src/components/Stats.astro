@@ -1,9 +1,9 @@
 ---
 const stats = [
-  { n: '500', label: 'Couriers on the app I built', key: 's1' },
-  { n: '150+', label: 'Carrier integrations live', key: 's2' },
-  { n: '2', label: 'SaaS portals rebuilt', key: 's3' },
-  { n: '5', label: 'Years in production', key: 's4' },
+  { n: '500', label: 'Couriers using the app I wrote', key: 's1' },
+  { n: '100+', label: 'Screens I migrated to React', key: 's2' },
+  { n: '50+', label: 'AI features I built into the product', key: 's3' },
+  { n: '5', label: 'Years of production experience', key: 's4' },
 ];
 ---
 
@@ -12,7 +12,9 @@ const stats = [
     {
       stats.map((s) => (
         <div class="stat" data-reveal>
-          <div class="stat__n">{s.n}</div>
+          <div class="stat__n" data-count={s.n}>
+            {s.n}
+          </div>
           <div class="eyebrow stat__l" data-i18n={s.key}>
             {s.label}
           </div>
@@ -53,6 +55,7 @@ const stats = [
     letter-spacing: -0.03em;
     font-weight: 500;
     line-height: 1.1;
+    font-variant-numeric: tabular-nums;
   }
 
   .stat__l {
@@ -75,3 +78,50 @@ const stats = [
     }
   }
 </style>
+
+<script>
+  // Count each figure up the first time it scrolls into view. The final text
+  // is already in the HTML, so a visitor without JavaScript sees the number,
+  // not a zero that never moves.
+  const figures = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-count]'),
+  );
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (figures.length && !reduced && 'IntersectionObserver' in window) {
+    const run = (el: HTMLElement) => {
+      const final = el.dataset.count ?? '';
+      const target = parseInt(final, 10);
+      if (Number.isNaN(target)) return;
+
+      const suffix = final.replace(/[0-9]/g, '');
+      const duration = 900;
+      let started = 0;
+
+      const step = (now: number) => {
+        if (!started) started = now;
+        const progress = Math.min(1, (now - started) / duration);
+        // ease-out: fast at first, settling at the end
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(target * eased) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+
+      el.textContent = '0' + suffix;
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          run(entry.target as HTMLElement);
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.6 },
+    );
+
+    figures.forEach((el) => io.observe(el));
+  }
+</script>

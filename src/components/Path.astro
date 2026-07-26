@@ -5,7 +5,7 @@ import { PATH } from '../data/path';
 <section id="path" class="wrap section">
   <div class="section-head" data-reveal>
     <h2 class="h2" data-i18n="pathTitle">Path</h2>
-    <span class="eyebrow">2021 — 2026</span>
+    <span class="eyebrow">2021 → 2026</span>
   </div>
 
   <ol class="path">
@@ -19,7 +19,7 @@ import { PATH } from '../data/path';
           </div>
           <div>
             <div class="path__role">{entry.role}</div>
-            <div class="path__org">{entry.org}</div>
+            <div class="path__org" data-i18n={entry.orgKey}>{entry.org}</div>
           </div>
           <p class="path__note" data-i18n={entry.key}>
             {entry.note}

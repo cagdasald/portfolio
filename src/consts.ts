@@ -8,9 +8,9 @@ export const SITE = {
   location: 'Istanbul, TR',
   url: 'https://cagdasaldogan.com',
 
-  title: 'Cagdas Aldogan — Software Engineer',
+  title: 'Cagdas Aldogan · Frontend Engineer',
   description:
-    'Software engineer in Istanbul. Five years of production frontend, most of it in logistics: five hundred couriers on a live map, a shipping portal wired into 150+ carriers, one design system holding two SaaS products together.',
+    'Frontend engineer in Istanbul. Five years building interfaces for systems that run in real time: a courier app used by around 500 couriers, more than 100 screens migrated from Vue 2 to React, and over 50 AI features shipped in product.',
 
   email: 'cagdas.aldogan00@gmail.com',
   phone: '+90 534 678 5845',

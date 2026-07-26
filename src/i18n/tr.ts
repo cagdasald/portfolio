@@ -5,100 +5,107 @@
  * indexable without JavaScript. This file is only loaded to swap it.
  * A key missing here silently falls back to the English original.
  *
- * These are not translations. Each line is written to sound like it was
- * written in Turkish first — a literal translation of the English reads
- * like a machine wrote it.
+ * Rules for the Turkish, in order of importance:
+ *   1. Kurallı cümle. Verb at the end. No inversions for effect.
+ *   2. Whole sentences, not fragments.
+ *   3. No wordplay, no slogans, no "not X, but Y" constructions.
+ *   4. No em dashes.
+ * If a line sounds clever, rewrite it until it sounds ordinary.
  */
 export const TR: Record<string, string> = {
   // header
   navrole: 'Yazılım Mühendisi',
   navwork: 'İşler',
   navdemo: 'Demo',
-  navpath: 'Yol',
+  navsystem: 'Sistem',
+  navpath: 'Deneyim',
   navcontact: 'İletişim',
 
   // hero
-  status: 'İstanbul — UK ve US saatlerine göre çalışıyorum',
-  h1a: 'Gerçek yükün altında',
-  h1b: 'dağılmayan arayüzler.',
+  status: "İstanbul · İngiltere'ye uzaktan çalışıyorum",
+  h1a: 'Gerçek zamanlı sistemler için',
+  h1b: 'arayüz geliştiriyorum.',
   heroBody:
-    "Beş yıldır production frontend yazıyorum, çoğu lojistik tarafında. Canlı haritada hareket eden beş yüz kurye. 150'den fazla kargo firmasına bağlı bir sevkiyat paneli. İki SaaS ürününü bir arada tutan tek bir design system. Önemsediğim kısım kullanıcının hissettiği kısım: ne kadar hızlı cevap veriyor, ve günün bininci siparişinde hâlâ ayakta mı.",
+    "İstanbul'da frontend mühendisiyim. Beş yıldır web ve mobil ürünler geliştiriyorum. Yaptığım işler genelde insanların bütün gün kullandığı ekranlar oluyor: canlı takip panelleri, sürekli güncellenen listeler, internet olmadan da çalışması gereken mobil uygulamalar. Şu anda İngiltere merkezli The Despatch Company'de uzaktan çalışıyorum ve iki SaaS ürünü geliştiriyorum.",
   k1: 'Şu an',
   k3: 'Odak',
-  k3v: 'Design system, performans, işi uçtan uca bitirmek',
+  k3v: 'Design system, performans, uçtan uca geliştirme',
 
   // stats
-  s1: 'Kurye, yazdığım uygulamada',
-  s2: 'Kargo entegrasyonu, canlıda',
-  s3: 'SaaS paneli, baştan yazıldı',
-  s4: "Yıl, production'da",
+  s1: 'Yazdığım uygulamayı kullanan kurye',
+  s2: "React'e taşıdığım ekran",
+  s3: 'Geliştirdiğim yapay zekâ özelliği',
+  s4: 'Yıllık production deneyimi',
 
   // selected work
   workTitle: 'Seçili işler',
   workLabel: 'Problem → Yaklaşım → Sonuç',
 
-  c1p: "Satıcılar için çoklu kargo yönetimi: tek panelin arkasında 150'den fazla entegrasyon — ve insanları tek bir etiket bile basamadan kaybedecek kadar karmaşık bir onboarding akışı.",
-  c1a: "Onboarding'i, bırakıp sonra kaldığın yerden devam edebileceğin adımlı bir akış olarak yeniden yazdım; altında ortak bir bileşen kütüphanesi var. Sonra iki paneli de monorepo içindeki tek design system'e taşıdım — artık birinde yaptığın düzeltme diğerine bedavaya iniyor.",
-  c1r: 'Arayüzün tamamı uçtan uca yenilendi: onboarding, sipariş akışları, canlı takip. Geriye ekibin ben olmadan da büyütebileceği bir görsel dil kaldı.',
+  c1p: "Satıcılar için bir kargo yönetim paneli. Kullanıcı tek ekrandan 150'den fazla kargo firmasıyla çalışabiliyor.",
+  c1a: "Ürünün tamamını baştan tasarladım, toplam 100'den fazla ekran. Bu süreçte 50'den fazla yapay zekâ özelliği geliştirdim ve bunları filtrelerin, raporların ve sohbet ekranının içine yerleştirdim.",
+  c1r: 'Ürünün bütün ekranları artık aynı tasarımı kullanıyor. Kullanıcı yapay zekâ özelliklerine ayrı bir menüden değil, çalıştığı ekranın üzerinden ulaşıyor.',
 
-  c2p: 'Çok kanallı e-ticaret operasyonu: sipariş hangi pazaryerinden gelirse gelsin, işlendiği her ekranda aynı görünmek zorunda.',
-  c2a: "Paneli Vue ve Nuxt ile, Voila'yla aynı design system üzerine yeniden yazdım. Her ekrana ayrı bileşen yerine ortak tablo, filtre ve state parçaları — sürekli güncellenen uzun listelere göre ayarlanmış.",
-  c2r: "İki ürün, iki framework, tek arayüz dili. Ve tasarımcının, backend'in, QA'in artık markup yerine özelliğin kendisini tartıştığı bir review süreci.",
+  c2tag: 'Taşıma sürüyor',
+  c2p: 'Çok kanallı bir e-ticaret paneli. Siparişler farklı pazaryerlerinden geliyor ama hepsi aynı ekranda işleniyor.',
+  c2a: "Vue 2 ve Nuxt'ın desteği sona erdi, bu yüzden ürünü taşımamız gerekti. Yeni bir repoda React ve Next.js ile sıfırdan kuruyorum. Ekranları önce olduğu gibi taşıyıp sonra tasarlamak yerine taşıma sırasında tasarlıyorum, böylece aynı işi iki kez yapmıyoruz.",
+  c2r: "Şu ana kadar 100'den fazla ekranı taşıdım. Taşınan her ekran hem yeni teknolojiyle hem yeni tasarımla yayına çıktı. Kalan ekranlar üzerinde çalışmaya devam ediyorum.",
 
   c3tag: 'Son kilometre teslimat',
-  c3p: 'Üç market zinciri ve ~500 kuryelik bir filoyla çalışan bir teslimat platformu. Frontend ve mobil tarafın sahibi yoktu, ben sahiplendim: panel, kurye uygulaması, canlı rotalama.',
-  c3a: "Kurye uygulamasını React Native ile yazdım — GPS takibi, push bildirim, rota optimizasyonu. Yanına canlı Google Maps rotalaması ve Firebase realtime senkronizasyonu olan bir operasyon paneli. Bu süreçte bir geliştirici ve bir junior PM'e liderlik ettim.",
-  c3r: 'Uçtan uca benim sahiplendiğim yazılımla çalışan ~500 kurye — ve her siparişi telefonla sormak yerine tek ekrandan izleyen bir sevkiyat ekibi.',
+  c3p: 'Üç market zinciri ve yaklaşık 500 kuryeyle çalışan bir teslimat platformu. Frontend ve mobil tarafın tek sorumlusu bendim.',
+  c3a: 'Kurye uygulamasını React Native ile yazdım. Uygulamada GPS takibi, anlık sipariş güncellemesi, push bildirim ve rota optimizasyonu vardı. Operasyon panelini de ben kurdum; canlı Google Maps rotalaması ve Firebase senkronizasyonu kullandım. Bu süreçte bir geliştirici ve bir junior PM yönettim.',
+  c3r: 'Yaklaşık 500 kurye her gün bu uygulamayla çalıştı. Sevkiyat ekibi bütün siparişleri tek ekrandan takip etti.',
 
   // live demo
-  demoLabel: 'Canlı — ekran görüntüsü değil',
-  demoTitleA: 'Rota optimizasyonu,',
-  demoTitleB: 'sahada çözdüğüm problemin ta kendisi.',
+  demoLabel: 'Canlı çalışıyor',
+  demoTitleA: 'Rota optimizasyonunu',
+  demoTitleB: 'tarayıcıda deneyebilirsin.',
   demoBody:
-    'Haritaya tıklayıp durak ekle, sonra çöz. Gri çizgi siparişlerin geliş sırası; turuncu olan kuryenin gerçekten sürdüğü rota. 500 kuryelik filoda çalışan yaklaşımın aynısı — bu sefer senin tarayıcında.',
+    "Bringo'da yazdığım kurye uygulamasında rota optimizasyonu da vardı. Buradaki, aynı problemin küçültülmüş hâli. Haritaya tıklayarak durak ekleyebilir, sonra çözebilirsin. Gri çizgi siparişlerin geliş sırasını, turuncu çizgi kuryenin izlediği rotayı gösteriyor. İkinci kez çözdüğünde 2-opt algoritması ilk çözümdeki kesişmeleri temizliyor.",
   mStops: 'Durak',
   mDist: 'Rota uzunluğu',
   mSaved: 'Tasarruf',
+  cmpArrival: 'Geliş sırası',
+  cmpGreedy: 'En yakın komşu',
+  cmpTwoOpt: '2-opt iyileştirmesi',
+
+  // system diagram
+  sysTitle: 'Sistemin yapısı',
+  sysLabel: 'Bringo · 2023 · 2025',
+  sysSub:
+    'Platform üç market zinciri ve yaklaşık 500 kuryeyle çalışıyordu. Frontend ve mobil tarafın tek sorumlusu bendim. Aşağıdaki kutuların her biri benim yazdığım ya da baktığım bir parçayı gösteriyor.',
+  sysLegendMine: 'Benim geliştirdiğim',
+  sysLegendThird: 'Dış servis',
 
   // path
-  pathTitle: 'Yol',
-  t1: "Ortak monorepo'da React ve Vue ürünleri; iki SaaS panelinin arayüz yenilemesini yürüttüm.",
-  t2: "Frontend ve mobil katmanı uçtan uca sahiplendim; bir geliştirici ve bir junior PM'e liderlik ettim.",
-  t3: "YTÜ Teknopark'ta ön kuluçkaya kabul edilen bir görüntü analizi uygulamasını birlikte geliştirdim.",
-  t4: 'React, Redux ve TypeScript mimarisi; Angular ve Next.js projeleri, bir de interaktif web oyunu özellikleri.',
-  t5: 'İlk production kodum: canlı projelerde PHP backend işi.',
+  pathTitle: 'Deneyim',
+  t1: "Ortak bir monorepoda React ve Vue ürünleri geliştiriyorum. İki SaaS panelinin arayüz yenilemesini yürüttüm.",
+  t2: 'Frontend ve mobil katmanı uçtan uca sahiplendim. Bir geliştirici ve bir junior PM yönettim.',
+  t3: 'Bir görüntü analizi uygulaması geliştirdik. Uygulama YTÜ Teknopark ön kuluçka programına kabul edildi.',
+  t4: 'React, Redux ve TypeScript ile mimari kurdum. Angular ve Next.js projelerinde çalıştım, interaktif web oyunu özellikleri geliştirdim.',
+  t5: 'Canlıya çıkan ilk kodumu burada yazdım. Gerçek projelerde PHP backend işi yaptım.',
+  orgSelf: 'Kendi işim · İstanbul',
 
   // how I work
-  howA: 'Nasıl çalışırım,',
-  howB: 'dört cümlede.',
-  p1t: 'Ekran değil, sistem',
-  p1b: 'Bir bileşen iki yerde varsa, aslında bir yerde vardır. Design system, küçük bir ekibin büyük bir ekip gibi iş çıkarma yöntemidir.',
-  p2t: 'Performans bir özelliktir',
-  p2b: 'Sevkiyatçı yazılımı, listeyi kaydırdığında akıyor mu diye yargılar. Yeniden tasarlamadan önce ölçerim.',
-  p3t: 'Aradaki boşluğu sahiplen',
-  p3b: "Hataların çoğu tasarımla backend'in, backend'le QA'in arasında yaşar. O boşlukta bilerek çalışır, erken kapatırım.",
-  p4t: 'Önce çıkar, sonra keskinleştir',
-  p4b: "Production'daki bir akış, kusursuz bir prototipten çok daha fazlasını öğretir. Figma'dan CI/CD'ye handoff toplantısı olmadan giderim.",
-
-  // notes
-  notesTitle: 'Notlar',
-  notesSub: 'Render, rotalama ve yayına alma üzerine kısa yazılar. İlki yazılıyor.',
-  n1: "150+ kargo entegrasyonu için onboarding'i baştan yazmak",
-  n2: "Orta seviye bir Android'de kurye haritasını 60fps'te tutmak",
-  n3: 'Tek design system, iki framework, sıfır fork',
-  soon: 'Yazılıyor',
-  soon2: 'Yakında',
-  soon3: 'Yakında',
+  howA: 'Nasıl çalıştığımı',
+  howB: 'dört maddede anlattım.',
+  p1t: 'Ortak bileşenler',
+  p1b: 'Bir bileşeni iki farklı yerde yazmak zorunda kalıyorsam, tasarımda bir sorun var demektir. Design system, küçük bir ekibin büyük bir ekip gibi iş çıkarmasını sağlıyor.',
+  p2t: 'Performans',
+  p2b: 'Kullanıcı bir yazılımı, listeyi kaydırdığında takılıp takılmadığına bakarak değerlendiriyor. Ben de yeniden tasarlamadan önce ölçüm yapıyorum.',
+  p3t: 'Ekipler arasındaki boşluk',
+  p3b: 'Hataların çoğu tasarım, backend ve QA ekipleri arasındaki boşlukta ortaya çıkıyor. Bu boşluğu bilerek sahipleniyorum ve erken kapatıyorum.',
+  p4t: 'Erken yayına alma',
+  p4b: 'Canlıya çıkmış bir akış, kusursuz bir prototipten daha çok şey öğretiyor. Tasarımdan yayına kadar olan süreci handoff toplantısı olmadan yürütüyorum.',
 
   // contact
-  ctaA: 'Hızlı hissettirmesi gereken',
-  ctaB: 'bir şey mi yapıyorsun?',
+  ctaA: 'Birlikte çalışmak',
+  ctaB: 'ister misiniz?',
   ctaBody:
-    'Ürün ve platform ekiplerine açığım — uzaktan, ya da doğru iş için taşınarak. Bana en hızlı e-postayla ulaşırsın.',
+    'Ürün ve platform ekiplerinde çalışmaya açığım. Uzaktan çalışabilirim, doğru iş için taşınmayı da düşünürüm. Bana en hızlı e-postayla ulaşabilirsiniz.',
   cv: 'CV indir ↓',
   phone: 'Telefon',
   credLabel: 'Sertifikalar',
   eduLabel: 'Eğitim',
   edu: 'Endüstri Mühendisliği lisans, Alanya Alaaddin Keykubat Üniversitesi · Bilgisayar Programcılığı ön lisans, İstanbul Gelişim Üniversitesi',
-  foot: 'Elle tasarlandı, elle yazıldı',
+  foot: 'Bu siteyi kendim tasarlayıp kodladım.',
 };
