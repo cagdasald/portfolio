@@ -2,16 +2,17 @@
 import { SITE } from '../consts';
 
 const links = [
-  { href: '#work', label: 'Work', key: 'navwork' },
-  { href: '#demo', label: 'Demo', key: 'navdemo' },
-  { href: '#path', label: 'Path', key: 'navpath' },
-  { href: '#contact', label: 'Contact', key: 'navcontact' },
+  { href: '/#work', label: 'Work', key: 'navwork' },
+  { href: '/#demo', label: 'Demo', key: 'navdemo' },
+  { href: '/#system', label: 'System', key: 'navsystem' },
+  { href: '/#path', label: 'Path', key: 'navpath' },
+  { href: '/#contact', label: 'Contact', key: 'navcontact' },
 ];
 ---
 
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href="#top">
+    <a class="brand" href="/#top">
       <span class="brand__name">{SITE.name}</span>
       <span class="eyebrow" data-i18n="navrole">{SITE.role}</span>
     </a>
@@ -33,16 +34,29 @@ const links = [
       </div>
     </nav>
   </div>
+  <div class="site-header__progress" id="scroll-progress"></div>
 </header>
 
 <style>
+  /* No backdrop-filter here on purpose. A blur on a sticky element is
+     recomputed on every scroll frame and was the main source of jank. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    backdrop-filter: blur(18px) saturate(1.4);
-    background: rgba(10, 10, 11, 0.72);
+    background: rgba(10, 10, 11, 0.94);
     border-bottom: 1px solid var(--line);
+  }
+
+  .site-header__progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    width: 0;
+    transform-origin: left;
+    will-change: width;
   }
 
   .site-header__inner {
@@ -81,7 +95,7 @@ const links = [
   .nav__links {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
   }
 
   .nav__links a {
@@ -178,4 +192,30 @@ const links = [
   buttons.forEach((b) =>
     b.addEventListener('click', () => apply(b.dataset.lang ?? 'en')),
   );
+
+  // Scroll progress. The listener is passive and only ever schedules one
+  // frame, so scrolling never waits on this.
+  const progress = document.getElementById('scroll-progress');
+  if (progress) {
+    let queued = false;
+
+    const draw = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? window.scrollY / max : 0;
+      progress.style.width = `${Math.min(100, ratio * 100)}%`;
+    };
+
+    addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(draw);
+      },
+      { passive: true },
+    );
+
+    draw();
+  }
 </script>

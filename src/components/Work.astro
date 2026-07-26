@@ -169,6 +169,15 @@ import { WORK } from '../data/work';
     margin-top: 28px;
   }
 
+  /* The screenshot holds still while its case study scrolls past it. One
+     property, and it is most of what makes a page feel deliberate. */
+  @media (min-width: 981px) {
+    .case__media {
+      position: sticky;
+      top: 92px;
+    }
+  }
+
   .case__media--pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
