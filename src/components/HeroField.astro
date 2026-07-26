@@ -1,0 +1,218 @@
+---
+/**
+ * Ambient network behind the hero.
+ *
+ * Nodes drift, near ones link up, packets run along the links, and the
+ * pointer pulls its own links out of whatever is nearby. Canvas rather than
+ * SVG because the whole frame is redrawn every tick.
+ *
+ * Guards: pauses off screen, pauses in a hidden tab, and never starts at all
+ * if the visitor asked for reduced motion.
+ */
+---
+
+<canvas id="hero-field" aria-hidden="true"></canvas>
+
+<style>
+  /* full bleed: the hero itself is inside .wrap, the field is not */
+  #hero-field {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('hero-field') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ACCENT = '255,106,61';
+    const COUNT = 48;
+    const LINK = 165; // px within which two nodes draw a line
+    const REACH = 200; // how far the pointer can grab
+
+    type Node = { x: number; y: number; vx: number; vy: number; hub: boolean };
+    type Packet = { from: number; to: number; t: number; speed: number };
+
+    let nodes: Node[] = [];
+    let packets: Packet[] = [];
+    let w = 0;
+    let h = 0;
+    let frame = 0;
+    let visible = false;
+    let pointer = { x: -999, y: -999 };
+
+    function size() {
+      const rect = canvas!.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
+    }
+
+    function seed() {
+      nodes = Array.from({ length: COUNT }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: (Math.random() - 0.5) * 0.16,
+        hub: i % 7 === 0, // a few brighter anchors so the field has structure
+      }));
+      packets = Array.from({ length: 14 }, newPacket);
+    }
+
+    function newPacket(): Packet {
+      const from = Math.floor(Math.random() * nodes.length);
+      let to = Math.floor(Math.random() * nodes.length);
+      if (to === from) to = (to + 1) % nodes.length;
+      return { from, to, t: Math.random(), speed: 0.0022 + Math.random() * 0.003 };
+    }
+
+    function draw() {
+      ctx!.clearRect(0, 0, w, h);
+
+      for (const n of nodes) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < -30) n.x = w + 30;
+        if (n.x > w + 30) n.x = -30;
+        if (n.y < -30) n.y = h + 30;
+        if (n.y > h + 30) n.y = -30;
+      }
+
+      // links between nearby nodes. 48 nodes is 1128 checks a frame, which is
+      // nothing. At 300 nodes this loop would be the whole problem.
+      ctx!.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const d = Math.hypot(dx, dy);
+          if (d > LINK) continue;
+          ctx!.strokeStyle = `rgba(255,255,255,${(1 - d / LINK) * 0.3})`;
+          ctx!.beginPath();
+          ctx!.moveTo(nodes[i].x, nodes[i].y);
+          ctx!.lineTo(nodes[j].x, nodes[j].y);
+          ctx!.stroke();
+        }
+      }
+
+      // the pointer is a node too, it just does not drift
+      ctx!.lineWidth = 1.2;
+      for (const n of nodes) {
+        const d = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+        if (d > REACH) continue;
+        const strength = 1 - d / REACH;
+        ctx!.strokeStyle = `rgba(${ACCENT},${strength * 0.55})`;
+        ctx!.beginPath();
+        ctx!.moveTo(pointer.x, pointer.y);
+        ctx!.lineTo(n.x, n.y);
+        ctx!.stroke();
+      }
+
+      for (const n of nodes) {
+        const near = Math.hypot(n.x - pointer.x, n.y - pointer.y) < REACH;
+        ctx!.fillStyle = near
+          ? `rgba(${ACCENT},0.9)`
+          : n.hub
+            ? 'rgba(255,255,255,0.7)'
+            : 'rgba(255,255,255,0.4)';
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, n.hub ? 2.6 : 1.8, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      ctx!.lineWidth = 1.5;
+      for (let i = 0; i < packets.length; i++) {
+        const p = packets[i];
+        p.t += p.speed;
+        const a = nodes[p.from];
+        const b = nodes[p.to];
+        if (p.t >= 1 || !a || !b) {
+          packets[i] = newPacket();
+          continue;
+        }
+        const x = a.x + (b.x - a.x) * p.t;
+        const y = a.y + (b.y - a.y) * p.t;
+        const alpha = Math.sin(p.t * Math.PI);
+
+        // a short tail behind the packet rather than a line all the way back
+        const tail = Math.max(0, p.t - 0.12);
+        ctx!.strokeStyle = `rgba(${ACCENT},${alpha * 0.45})`;
+        ctx!.beginPath();
+        ctx!.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
+        ctx!.lineTo(x, y);
+        ctx!.stroke();
+
+        ctx!.fillStyle = `rgba(${ACCENT},${alpha})`;
+        ctx!.beginPath();
+        ctx!.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      frame = requestAnimationFrame(draw);
+    }
+
+    function play() {
+      if (frame || !visible || document.hidden) return;
+      if (!w && !size()) return;
+      frame = requestAnimationFrame(draw);
+    }
+
+    function pause() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    // Layout may not be settled on the first tick; retry once on the next frame.
+    if (!size()) requestAnimationFrame(() => size() && seed());
+    if (w) seed();
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        visible ? play() : pause();
+      }).observe(canvas);
+    } else {
+      visible = true;
+      play();
+    }
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      },
+      { passive: true },
+    );
+
+    addEventListener('pointerleave', () => {
+      pointer = { x: -999, y: -999 };
+    });
+
+    document.addEventListener('visibilitychange', () =>
+      document.hidden ? pause() : play(),
+    );
+
+    let resizeTimer = 0;
+    addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (size()) seed();
+      }, 150);
+    });
+  }
+</script>

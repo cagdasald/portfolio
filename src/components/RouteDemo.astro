@@ -1,26 +1,26 @@
 ---
-// Live route optimisation. The same nearest-neighbour shape that ran
-// behind the Bringo courier fleet, reduced to something you can click.
+// Live route optimisation. The same problem that ran behind the Bringo
+// courier fleet, reduced to something you can click — and solved three
+// ways so the trade-off between them is visible rather than described.
 ---
 
 <section id="demo" class="band">
   <div class="wrap section demo">
     <div class="demo__grid">
       <div data-reveal>
-        <div class="demo__label" data-i18n="demoLabel">Live — not a screenshot</div>
+        <div class="demo__label" data-i18n="demoLabel">Live, not a screenshot</div>
 
         <h2 class="h2 demo__title">
           <span data-i18n="demoTitleA">Route optimisation,</span><br />
-          <span class="serif" data-i18n="demoTitleB">
-            the actual problem I shipped.
-          </span>
+          <span class="serif" data-i18n="demoTitleB">the problem in miniature.</span>
         </h2>
 
         <p class="demo__body" data-i18n="demoBody">
-          Click the map to drop stops, then solve. Grey is the order the orders
-          arrived in; orange is the route a courier actually drives. Same
-          nearest-neighbour approach that ran across a 500-courier fleet — this
-          time in your browser.
+          Route optimisation was part of the courier app I built at Bringo.
+          This is the same problem, small enough to click. Add stops, then
+          solve. Grey is the order the orders came in, orange is the route.
+          Solve a second time and watch 2-opt untangle what the first pass
+          leaves crossed.
         </p>
 
         <div class="demo__actions">
@@ -43,6 +43,27 @@
             <div class="metric__l" data-i18n="mSaved">Saved</div>
           </div>
         </div>
+
+        <!-- the payoff: all three answers side by side, filled in as you go -->
+        <table class="compare">
+          <tbody>
+            <tr data-row="arrival">
+              <th scope="row" data-i18n="cmpArrival">Arrival order</th>
+              <td data-cell="len">—</td>
+              <td data-cell="delta"></td>
+            </tr>
+            <tr data-row="greedy">
+              <th scope="row" data-i18n="cmpGreedy">Nearest neighbour</th>
+              <td data-cell="len">—</td>
+              <td data-cell="delta"></td>
+            </tr>
+            <tr data-row="twoOpt">
+              <th scope="row" data-i18n="cmpTwoOpt">2-opt improvement</th>
+              <td data-cell="len">—</td>
+              <td data-cell="delta"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="canvas" data-reveal>
@@ -144,12 +165,49 @@
     margin-top: 6px;
   }
 
+  .compare {
+    width: 100%;
+    margin-top: 28px;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .compare th,
+  .compare td {
+    padding: 10px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--fg-7);
+    font-weight: 400;
+    text-align: right;
+    transition: color 0.3s ease;
+  }
+
+  .compare th {
+    text-align: left;
+    letter-spacing: 0.04em;
+  }
+
+  .compare td[data-cell='delta'] {
+    width: 5.5ch;
+  }
+
+  /* the row currently drawn on the map */
+  .compare tr.is-current th,
+  .compare tr.is-current td {
+    color: var(--fg);
+  }
+
+  .compare tr.is-current td[data-cell='delta'] {
+    color: var(--accent);
+  }
+
   .canvas {
     border: 1px solid var(--line-2);
     border-radius: 20px;
     background: radial-gradient(120% 120% at 20% 0%, #14141a 0%, #0a0a0b 70%);
     padding: 12px;
-    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
   }
 
   .canvas svg {
@@ -159,9 +217,10 @@
     cursor: crosshair;
   }
 
+  /* No drop-shadow filter: an SVG filter on an animated path forces a repaint
+     of the whole canvas on every frame. The stroke alone reads fine. */
   #route-path {
     transition: stroke-dashoffset 0.9s var(--ease);
-    filter: drop-shadow(0 0 8px rgba(255, 106, 61, 0.35));
   }
 
   #courier {
@@ -189,13 +248,29 @@
       [430, 336], [512, 128], [566, 268], [232, 232],
     ];
 
+    /** 2-opt is O(n²) per pass. Cap the work so a big click-fest cannot hang. */
+    const MAX_PASSES = 30;
+
+    type Mode = 'arrival' | 'greedy' | 'twoOpt';
+    const ORDER_OF_MODES: Mode[] = ['arrival', 'greedy', 'twoOpt'];
+
     const LABELS = {
-      en: { solve: 'Optimize route', unsolve: 'Show arrival order' },
-      tr: { solve: 'Rotayı optimize et', unsolve: 'Sırayı göster' },
+      en: {
+        arrival: 'Optimize route',
+        greedy: 'Improve with 2-opt',
+        twoOpt: 'Back to arrival order',
+      },
+      tr: {
+        arrival: 'Rotayı optimize et',
+        greedy: '2-opt ile iyileştir',
+        twoOpt: 'Geliş sırasına dön',
+      },
     };
 
-    let stops = PRESET.map(([x, y]) => ({ x, y }));
-    let solved = false;
+    type Point = { x: number; y: number };
+
+    let stops: Point[] = PRESET.map(([x, y]) => ({ x, y }));
+    let mode: Mode = 'arrival';
     let tick = 0;
 
     const naivePath = document.getElementById('naive-path')!;
@@ -208,19 +283,23 @@
       dist: document.querySelector('[data-out="dist"]')!,
       saved: document.querySelector('[data-out="saved"]')!,
     };
+    const rows: Record<Mode, HTMLElement> = {
+      arrival: document.querySelector('[data-row="arrival"]')!,
+      greedy: document.querySelector('[data-row="greedy"]')!,
+      twoOpt: document.querySelector('[data-row="twoOpt"]')!,
+    };
+
+    const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
     /**
-     * Nearest neighbour: from where you are, always drive to the closest
-     * stop you have not visited yet.
+     * Nearest neighbour. From where you are, always drive to the closest stop
+     * you have not visited yet.
      *
-     * This is a greedy heuristic, not the optimal answer — the optimal one
-     * is the travelling salesman problem, which is NP-hard. Greedy lands
-     * within roughly 25% of optimal and runs instantly, which is the right
-     * trade for a dispatcher waiting on a screen.
+     * Greedy, not optimal — the optimal answer is the travelling salesman
+     * problem, which is NP-hard. This lands roughly 25% long and runs
+     * instantly, which is the right trade for a dispatcher on a screen.
      */
-    function order(): number[] {
-      if (!solved) return stops.map((_, i) => i);
-
+    function greedy(): number[] {
       const remaining = stops.map((_, i) => i);
       const result: number[] = [];
       let cursor = DEPOT;
@@ -230,10 +309,7 @@
         let bestDistance = Infinity;
 
         remaining.forEach((stopIndex, slot) => {
-          const d = Math.hypot(
-            stops[stopIndex].x - cursor.x,
-            stops[stopIndex].y - cursor.y,
-          );
+          const d = dist(stops[stopIndex], cursor);
           if (d < bestDistance) {
             bestDistance = d;
             bestSlot = slot;
@@ -248,16 +324,73 @@
       return result;
     }
 
-    function toPath(seq: number[]): string {
-      return `M ${DEPOT.x} ${DEPOT.y} ` +
-        seq.map((i) => `L ${stops[i].x} ${stops[i].y}`).join(' ');
+    /**
+     * 2-opt. Repeatedly take a stretch of the route and drive it backwards;
+     * keep the reversal if the total gets shorter. Geometrically this is what
+     * un-crosses two crossing legs, which is why the tangles disappear.
+     *
+     * The win is the delta test below. Reversing stops[i..k] only ever changes
+     * the two edges at the ends of that stretch, so there is no reason to
+     * re-measure the whole route: comparing four distances is O(1) instead of
+     * O(n). That turns each pass from O(n³) into O(n²).
+     */
+    function twoOpt(seed: number[]): number[] {
+      const route = seed.slice();
+      const at = (i: number) => stops[route[i]];
+
+      for (let pass = 0; pass < MAX_PASSES; pass++) {
+        let improved = false;
+
+        for (let i = 0; i < route.length - 1; i++) {
+          for (let k = i + 1; k < route.length; k++) {
+            const before = i === 0 ? DEPOT : at(i - 1);
+            const after = k === route.length - 1 ? null : at(k + 1);
+
+            const removed =
+              dist(before, at(i)) + (after ? dist(at(k), after) : 0);
+            const added =
+              dist(before, at(k)) + (after ? dist(at(i), after) : 0);
+
+            if (added < removed - 1e-9) {
+              // reverse the stretch in place
+              let a = i;
+              let b = k;
+              while (a < b) {
+                const swap = route[a];
+                route[a] = route[b];
+                route[b] = swap;
+                a++;
+                b--;
+              }
+              improved = true;
+            }
+          }
+        }
+
+        if (!improved) break; // nothing left to untangle
+      }
+
+      return route;
     }
 
-    function length(seq: number[]): number {
+    function routeFor(target: Mode): number[] {
+      if (target === 'arrival') return stops.map((_, i) => i);
+      const nn = greedy();
+      return target === 'greedy' ? nn : twoOpt(nn);
+    }
+
+    function toPath(seq: number[]): string {
+      return (
+        `M ${DEPOT.x} ${DEPOT.y} ` +
+        seq.map((i) => `L ${stops[i].x} ${stops[i].y}`).join(' ')
+      );
+    }
+
+    function lengthOf(seq: number[]): number {
       let total = 0;
       let cursor = DEPOT;
       seq.forEach((i) => {
-        total += Math.hypot(stops[i].x - cursor.x, stops[i].y - cursor.y);
+        total += dist(stops[i], cursor);
         cursor = stops[i];
       });
       return total * SCALE;
@@ -278,16 +411,19 @@
     }
 
     /**
-     * Expensive: solves the route and rebuilds every marker in the DOM.
-     * Only call this when the stops or the solved flag actually change —
-     * order() is O(n²), so running it on an animation timer would stall
-     * the page as soon as the stop count grew.
+     * Expensive: solves every mode, rebuilds the markers, refills the table.
+     * Only call this when the stops or the mode actually change.
      */
     function render(animate = false) {
-      seq = order();
-      const naive = stops.map((_, i) => i);
+      const solutions: Record<Mode, number[]> = {
+        arrival: routeFor('arrival'),
+        greedy: routeFor('greedy'),
+        twoOpt: routeFor('twoOpt'),
+      };
 
-      naivePath.setAttribute('d', toPath(naive));
+      seq = solutions[mode];
+
+      naivePath.setAttribute('d', toPath(solutions.arrival));
       routePath.setAttribute('d', toPath(seq));
 
       if (animate) {
@@ -324,20 +460,35 @@
 
       moveCourier();
 
-      const current = length(seq);
-      const naiveLength = length(naive);
-      const saved = naiveLength
-        ? Math.max(0, Math.round((1 - current / naiveLength) * 100))
+      const baseline = lengthOf(solutions.arrival);
+
+      ORDER_OF_MODES.forEach((key) => {
+        const km = lengthOf(solutions[key]);
+        const delta = baseline
+          ? Math.round((1 - km / baseline) * 100)
+          : 0;
+        const row = rows[key];
+
+        row.querySelector('[data-cell="len"]')!.textContent = `${km.toFixed(1)} km`;
+        row.querySelector('[data-cell="delta"]')!.textContent =
+          key === 'arrival' ? '' : `−${Math.max(0, delta)}%`;
+        row.classList.toggle('is-current', key === mode);
+      });
+
+      const current = lengthOf(seq);
+      const saved = baseline
+        ? Math.max(0, Math.round((1 - current / baseline) * 100))
         : 0;
 
       out.count.textContent = String(stops.length).padStart(2, '0');
       out.dist.textContent = `${current.toFixed(1)} km`;
-      out.saved.textContent = solved ? `−${saved}%` : '—';
-      solveBtn.textContent = LABELS[lang()][solved ? 'unsolve' : 'solve'];
+      out.saved.textContent = mode === 'arrival' ? '—' : `−${saved}%`;
+      solveBtn.textContent = LABELS[lang()][mode];
     }
 
     solveBtn.addEventListener('click', () => {
-      solved = !solved;
+      const next = (ORDER_OF_MODES.indexOf(mode) + 1) % ORDER_OF_MODES.length;
+      mode = ORDER_OF_MODES[next];
       render(true);
     });
 
@@ -355,7 +506,7 @@
       .querySelector('[data-act="reset"]')!
       .addEventListener('click', () => {
         stops = PRESET.map(([x, y]) => ({ x, y }));
-        solved = false;
+        mode = 'arrival';
         render(true);
       });
 

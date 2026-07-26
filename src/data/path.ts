@@ -6,12 +6,14 @@ export interface PathEntry {
   note: string;
   /** key in src/i18n/tr.ts */
   key: string;
+  /** only where the org line itself needs translating */
+  orgKey?: string;
   current?: boolean;
 }
 
 export const PATH: PathEntry[] = [
   {
-    period: '2025 — NOW',
+    period: '2025 → NOW',
     role: 'Frontend Engineer',
     org: 'The Despatch Company · Remote, UK',
     note: 'React and Vue products in a shared monorepo; led the interface rebuild of both SaaS portals.',
@@ -19,7 +21,7 @@ export const PATH: PathEntry[] = [
     current: true,
   },
   {
-    period: '2023 — 2025',
+    period: '2023 → 2025',
     role: 'Frontend & Mobile Engineer',
     org: 'Bringo · Remote, TR',
     note: 'Owned the frontend and mobile layer end to end; led one developer and a junior PM.',
@@ -29,11 +31,12 @@ export const PATH: PathEntry[] = [
     period: '2023',
     role: 'Fullstack Engineer',
     org: 'Self-employed · Istanbul, TR',
-    note: 'Co-built an image-analysis mobile app that was accepted into pre-incubation at YTU Teknopark.',
+    orgKey: 'orgSelf',
+    note: 'We built an image-analysis mobile app together, and it was accepted into the pre-incubation programme at YTU Teknopark.',
     key: 't3',
   },
   {
-    period: '2021 — 2023',
+    period: '2021 → 2023',
     role: 'Frontend Engineer',
     org: 'Solid-ICT · Remote, TR',
     note: 'React, Redux and TypeScript architecture; Angular and Next.js work, plus interactive web game features.',
@@ -61,28 +64,28 @@ export const PRINCIPLES: Principle[] = [
   {
     num: '01',
     title: 'Systems, not screens',
-    body: 'If a component exists twice, it exists once. Design systems are how a small team ships like a large one.',
+    body: 'If I write a component twice, I have written it once too many. A design system is how a small team ships like a big one.',
     titleKey: 'p1t',
     bodyKey: 'p1b',
   },
   {
     num: '02',
     title: 'Performance is a feature',
-    body: 'Dispatchers judge software by whether the list moves when they scroll it. I measure before I redesign.',
+    body: 'People judge software by whether the list moves when they scroll it. I measure before I redesign.',
     titleKey: 'p2t',
     bodyKey: 'p2b',
   },
   {
     num: '03',
     title: 'Own the gap',
-    body: 'Most bugs live between design, backend and QA. I work in that gap on purpose, and close it early.',
+    body: 'Most bugs come from the space between design, backend and QA. I work in that space on purpose.',
     titleKey: 'p3t',
     bodyKey: 'p3b',
   },
   {
     num: '04',
     title: 'Ship, then sharpen',
-    body: 'A flow in production teaches more than a perfect prototype. I go from Figma to CI/CD without a handoff meeting.',
+    body: 'A flow in production teaches more than a perfect prototype. I go from design to deploy without a handoff meeting.',
     titleKey: 'p4t',
     bodyKey: 'p4b',
   },

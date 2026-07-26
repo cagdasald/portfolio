@@ -37,13 +37,13 @@ export const WORK: WorkItem[] = [
     title: 'Voila',
     href: 'https://heyvoila.io/',
     hrefLabel: 'heyvoila.io',
-    lede: 'Multi-carrier shipping for merchants: 150+ integrations behind one dashboard, and an onboarding flow complex enough to lose people before they printed a single label.',
+    lede: 'A shipping product for merchants. From one dashboard a user can work with more than 150 carriers.',
     approach:
-      'Rebuilt onboarding as a stepped flow you can leave and come back to, on top of a shared component library. Then pulled both portals onto one design system in the monorepo, so a fix in one product landed in the other for free.',
+      'I redesigned the entire product, more than 100 screens in total. During that work I built over 50 AI features and placed them inside the filters, the reports and the chat.',
     result:
-      'The whole interface modernised end to end — onboarding, order flows, live tracking — and a visual language the team can keep extending without me in the room.',
-    stack: ['React', 'Next', 'TypeScript', 'Monorepo', 'Design system'],
-    shots: [{ src: null, alt: 'Voila dashboard screenshot' }],
+      'Every screen in the product now uses the same design. Users reach the AI features from the screen they are already working on, rather than from a separate menu.',
+    stack: ['React', 'Next', 'TypeScript', 'Monorepo', 'Design system', 'LLM features'],
+    shots: [{ src: '/voila-dashboard.png', alt: 'Voila shipping dashboard' }],
     keys: { lede: 'c1p', approach: 'c1a', result: 'c1r' },
   },
   {
@@ -51,14 +51,16 @@ export const WORK: WorkItem[] = [
     title: 'Neuro',
     href: 'https://heyneuro.io/',
     hrefLabel: 'heyneuro.io',
+    tag: 'Migration in progress',
+    tagKey: 'c2tag',
     reversed: true,
-    lede: 'Multi-channel eCommerce operations: an order can arrive from any marketplace, and it has to look the same on every screen that handles it.',
+    lede: 'A multi-channel eCommerce portal. Orders come in from different marketplaces, but they are all handled on the same screens.',
     approach:
-      'Rebuilt the portal in Vue and Nuxt against the same design system as Voila — shared table, filter and state primitives instead of a component per screen, tuned for long lists that update constantly.',
+      'Vue 2 and Nuxt reached end of life, so we had to move the product. I am rebuilding it from scratch in a new repository with React and Next.js. Rather than porting each screen as it is and redesigning it later, I redesign it during the move, so we do not do the same work twice.',
     result:
-      'Two products, two frameworks, one interface language — and a review cycle where designers, backend and QA argue about the feature rather than the markup.',
-    stack: ['Vue', 'Nuxt', 'REST', 'CI/CD'],
-    shots: [{ src: null, alt: 'Neuro screenshot' }],
+      'I have migrated more than 100 screens so far. Every migrated screen went live on the new stack and the new design at the same time. I am still working through the rest.',
+    stack: ['Vue 2', 'Nuxt', 'React', 'Next', 'TypeScript', 'Migration'],
+    shots: [{ src: '/neuro.png', alt: 'Neuro order management screen' }],
     keys: { lede: 'c2p', approach: 'c2a', result: 'c2r' },
   },
   {
@@ -66,15 +68,15 @@ export const WORK: WorkItem[] = [
     title: 'Bringo',
     tag: 'Last-mile delivery',
     tagKey: 'c3tag',
-    lede: 'A grocery delivery platform running three retail chains and a fleet of ~500 couriers. Nobody owned the frontend or the mobile layer, so I did — portal, courier app, live routing.',
+    lede: 'A grocery delivery platform running three retail chains and around 500 couriers. I was the only person responsible for the frontend and the mobile layer.',
     approach:
-      'Built the courier app in React Native: GPS tracking, push notifications, route optimisation. Next to it, an operations portal with live Google Maps routing and Firebase realtime sync. Led one developer and a junior PM through the work.',
+      'I wrote the courier app in React Native. It had GPS tracking, real-time order updates, push notifications and route optimisation. I also built the operations portal, using live Google Maps routing and Firebase sync. I led one developer and a junior PM through the work.',
     result:
-      '~500 couriers working from software I owned end to end, and dispatchers watching every order move on one screen instead of calling to ask.',
+      'Around 500 couriers used the app every day. The dispatch team followed every order from a single screen.',
     stack: ['React Native', 'Firebase', 'Maps API', 'Supabase'],
     shots: [
-      { src: null, alt: 'Courier app screen', tall: true },
-      { src: null, alt: 'Ops portal screen', tall: true },
+      { src: '/bringo-app.png', alt: 'Bringo courier app', tall: true },
+      { src: '/bringo-portal.png', alt: 'Bringo operations portal', tall: true },
     ],
     keys: { lede: 'c3p', approach: 'c3a', result: 'c3r' },
   },
