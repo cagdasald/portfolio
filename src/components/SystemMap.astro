@@ -1,0 +1,287 @@
+---
+/**
+ * The Bringo system, drawn. Nodes are the pieces I owned, edges are what
+ * moved between them, and the dots are traffic — animated only while the
+ * section is on screen, and never when the visitor asks for less motion.
+ */
+---
+
+<section id="system" class="wrap section system">
+  <div class="section-head" data-reveal>
+    <h2 class="h2" data-i18n="sysTitle">The system behind it</h2>
+    <span class="eyebrow" data-i18n="sysLabel">Bringo · 2023 to 2025</span>
+  </div>
+
+  <p class="system__sub" data-reveal data-i18n="sysSub">
+    Three retail chains, around 500 couriers, one person owning the frontend
+    and the mobile layer. Every box below is something I built or maintained.
+  </p>
+
+  <div class="system__frame" data-reveal>
+    <svg id="system-svg" viewBox="0 0 640 330" role="img"
+      aria-label="Architecture diagram: the courier app and the operations portal exchange data through Firebase realtime sync, with Google Maps providing routing to both.">
+
+      <!-- edges, drawn first so the boxes sit on top -->
+      <g class="edges" fill="none" stroke-linecap="round">
+        <path id="e1" d="M 196 96 L 262 96" />
+        <path id="e2" d="M 378 96 L 444 96" />
+        <path id="e3" d="M 444 130 L 378 130" />
+        <path id="e4" d="M 262 130 L 196 130" />
+        <path id="e5" d="M 320 226 L 320 168" />
+        <path id="e6" d="M 268 226 Q 130 226 130 168" />
+        <path id="e7" d="M 372 226 Q 510 226 510 168" />
+      </g>
+
+      <g class="pulses"></g>
+
+      <!-- courier app -->
+      <g class="node">
+        <rect x="60" y="62" width="136" height="106" rx="12" />
+        <text class="node__kicker" x="76" y="88">MOBILE</text>
+        <text class="node__title" x="76" y="112">Courier app</text>
+        <text class="node__meta" x="76" y="132">React Native</text>
+        <text class="node__meta" x="76" y="148">GPS · push</text>
+      </g>
+
+      <!-- firebase -->
+      <g class="node node--core">
+        <rect x="262" y="62" width="116" height="106" rx="12" />
+        <text class="node__kicker" x="278" y="88">REALTIME</text>
+        <text class="node__title" x="278" y="112">Firebase</text>
+        <text class="node__meta" x="278" y="132">sync · state</text>
+      </g>
+
+      <!-- ops portal -->
+      <g class="node">
+        <rect x="444" y="62" width="136" height="106" rx="12" />
+        <text class="node__kicker" x="460" y="88">WEB</text>
+        <text class="node__title" x="460" y="112">Ops portal</text>
+        <text class="node__meta" x="460" y="132">orders · users</text>
+        <text class="node__meta" x="460" y="148">analytics</text>
+      </g>
+
+      <!-- google maps -->
+      <g class="node node--muted">
+        <rect x="240" y="226" width="160" height="64" rx="12" />
+        <text class="node__kicker" x="256" y="252">THIRD PARTY</text>
+        <text class="node__title" x="256" y="274">Google Maps</text>
+      </g>
+
+      <!-- edge captions -->
+      <text class="edge__label" x="229" y="88" text-anchor="middle">location</text>
+      <text class="edge__label" x="411" y="88" text-anchor="middle">orders</text>
+      <text class="edge__label" x="411" y="146" text-anchor="middle">dispatch</text>
+      <text class="edge__label" x="229" y="146" text-anchor="middle">push</text>
+      <text class="edge__label" x="336" y="200" text-anchor="start">routing</text>
+    </svg>
+
+    <ul class="system__legend">
+      <li><span class="dot dot--live"></span><span data-i18n="sysLegendMine">Built and owned by me</span></li>
+      <li><span class="dot dot--muted"></span><span data-i18n="sysLegendThird">Third-party service</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .system__sub {
+    margin: 32px 0 44px;
+    font-size: 15px;
+    line-height: 1.62;
+    color: var(--fg-4);
+    max-width: 64ch;
+    text-wrap: pretty;
+  }
+
+  .system__frame {
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: radial-gradient(120% 120% at 30% 0%, #14141a 0%, #0a0a0b 70%);
+    padding: 20px;
+  }
+
+  #system-svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .edges path {
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 5;
+  }
+
+  .node rect {
+    fill: rgba(255, 255, 255, 0.02);
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1;
+  }
+
+  .node--core rect {
+    fill: rgba(255, 106, 61, 0.06);
+    stroke: rgba(255, 106, 61, 0.45);
+  }
+
+  .node--muted rect {
+    stroke-dasharray: 4 4;
+    stroke: rgba(255, 255, 255, 0.1);
+  }
+
+  .node__kicker {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    fill: var(--fg-8);
+  }
+
+  .node--core .node__kicker {
+    fill: var(--accent);
+  }
+
+  .node__title {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    fill: var(--fg);
+  }
+
+  .node--muted .node__title {
+    fill: var(--fg-5);
+  }
+
+  .node__meta {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    fill: var(--fg-6);
+  }
+
+  .edge__label {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    fill: var(--fg-8);
+  }
+
+  .pulses circle {
+    fill: var(--accent);
+  }
+
+  .system__legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 20px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-7);
+  }
+
+  .system__legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .dot--live {
+    background: var(--accent);
+  }
+
+  .dot--muted {
+    background: transparent;
+    border: 1px solid var(--fg-8);
+  }
+
+  @media (max-width: 760px) {
+    .system__frame {
+      padding: 12px;
+    }
+  }
+</style>
+
+<script>
+  const svg = document.getElementById('system-svg');
+  const group = svg?.querySelector('.pulses');
+
+  if (svg && group) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // one travelling dot per edge, each starting at a different point so the
+    // diagram never looks like it is marching in step
+    const paths = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7']
+      .map((id) => document.getElementById(id) as SVGPathElement | null)
+      .filter((p): p is SVGPathElement => p !== null);
+
+    const travellers = paths.map((path, i) => {
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('r', '2.6');
+      group.append(dot);
+      return {
+        path,
+        dot,
+        length: path.getTotalLength(),
+        offset: i / paths.length, // 0…1, staggered
+        speed: 0.00022 + (i % 3) * 0.00005,
+      };
+    });
+
+    function place(t: (typeof travellers)[number], progress: number) {
+      const point = t.path.getPointAtLength(progress * t.length);
+      t.dot.setAttribute('cx', String(point.x));
+      t.dot.setAttribute('cy', String(point.y));
+      // fade in and out at the ends so dots appear to enter and leave
+      const edge = Math.min(progress, 1 - progress);
+      t.dot.setAttribute('opacity', String(Math.min(1, edge * 8)));
+    }
+
+    // Static first frame, so the diagram is never empty — including for
+    // visitors who asked for reduced motion, who get nothing more than this.
+    travellers.forEach((t) => place(t, t.offset));
+
+    if (!reduced) {
+      let frame = 0;
+      let last = 0;
+
+      const step = (now: number) => {
+        const delta = last ? now - last : 16;
+        last = now;
+
+        travellers.forEach((t) => {
+          t.offset = (t.offset + t.speed * delta) % 1;
+          place(t, t.offset);
+        });
+
+        frame = requestAnimationFrame(step);
+      };
+
+      // Only animate while the diagram is actually on screen. An off-screen
+      // requestAnimationFrame loop is pure battery drain.
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !frame) {
+            last = 0;
+            frame = requestAnimationFrame(step);
+          } else if (!entry.isIntersecting && frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+          }
+        },
+        { threshold: 0.05 },
+      );
+
+      io.observe(svg);
+    }
+  }
+</script>
